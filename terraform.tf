@@ -2,6 +2,12 @@ terraform {
   required_version = ">= 1.0"
 
   required_providers {
+    adguard = {
+      source  = "gmichels/adguard"
+      version = "1.7.1"
+    }
+
+    # TEMPORARY: only for removed blocks in pihole-migration.tf; delete with that file.
     pihole = {
       source  = "ryanwholey/pihole"
       version = "2.0.0-beta.1"

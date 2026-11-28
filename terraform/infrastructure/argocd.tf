@@ -38,7 +38,7 @@ resource "helm_release" "argocd" {
 
   depends_on = [
     ovh_domain_zone_record.argocd,
-    pihole_dns_record.argocd,
+    adguard_rewrite.argocd,
   ]
 }
 
@@ -50,9 +50,9 @@ resource "ovh_domain_zone_record" "argocd" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "argocd" {
+resource "adguard_rewrite" "argocd" {
   domain = "argo.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # App-of-apps: every Application manifest in argocd-apps/*.yaml is applied to

@@ -15,9 +15,9 @@ resource "ovh_domain_zone_record" "authentik" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "authentik" {
+resource "adguard_rewrite" "authentik" {
   domain = "authentik.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 resource "helm_release" "authentik" {

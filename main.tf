@@ -22,9 +22,9 @@ resource "ovh_domain_zone_record" "root" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "klimczak" {
+resource "adguard_rewrite" "klimczak" {
   domain = "klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # Netbird — DNS pre-created, not yet deployed.
@@ -36,7 +36,7 @@ resource "ovh_domain_zone_record" "netbird" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "netbird" {
+resource "adguard_rewrite" "netbird" {
   domain = "netbird.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }

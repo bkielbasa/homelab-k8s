@@ -18,10 +18,10 @@ data:
         }
         prometheus :9153
 
-        # Forward EVERYTHING to Pi-hole first, then fall back to public DNS.
-        # IMPORTANT: set the Pi-hole IP below.
-        forward . 192.168.1.29 1.1.1.1 9.9.9.9 {
-           policy sequential        # try Pi-hole first; only use next if it fails
+        # Forward EVERYTHING to AdGuard Home (Luckfox Pico Max) first, then fall back to public DNS.
+        # IMPORTANT: AdGuard Home IP below.
+        forward . 192.168.1.2 1.1.1.1 9.9.9.9 {
+           policy sequential        # try AdGuard Home first; only use next if it fails
            max_concurrent 1000
         }
 

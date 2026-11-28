@@ -6,9 +6,9 @@ resource "ovh_domain_zone_record" "vault" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "vault" {
+resource "adguard_rewrite" "vault" {
   domain = "vault.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 resource "kubernetes_namespace" "vault" {

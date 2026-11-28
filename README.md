@@ -1,12 +1,12 @@
 # homelab-k8s
 
-Terraform-managed Kubernetes homelab. Everything that can be codified is codified — apps, ingresses, DNS records (pi-hole and OVH), SSO providers, and secrets.
+Terraform-managed Kubernetes homelab. Everything that can be codified is codified — apps, ingresses, DNS records (AdGuard Home and OVH), SSO providers, and secrets.
 
 ## Stack
 
 - **Cluster:** single-machine Kubernetes (node: `laptop`)
 - **Ingress:** nginx-ingress at `192.168.1.30` (MetalLB-allocated)
-- **DNS:** pi-hole at `192.168.1.29` for LAN, OVH for the public `klimczak.xyz` zone
+- **DNS:** AdGuard Home on a Luckfox Pico Max at `192.168.1.2` for LAN, OVH for the public `klimczak.xyz` zone
 - **Storage:** QNAP NFS at `192.168.1.148` (default StorageClass `qnap-nfs` via `csi-driver-nfs`; a few static PVs)
 - **TLS:** cert-manager + Let's Encrypt, DNS-01 via OVH (port 80 is not forwarded)
 - **SSO:** Authentik — every OIDC app points at `authentik.klimczak.xyz`
@@ -39,7 +39,7 @@ Terraform-managed Kubernetes homelab. Everything that can be codified is codifie
 - csi-driver-nfs (default StorageClass `qnap-nfs`)
 - PostgreSQL, MariaDB, Valkey
 - Kubernetes API OIDC (via Authentik)
-- pi-hole local DNS records (managed in `pihole.tf`)
+- AdGuard Home LAN DNS rewrites (`adguard_rewrite`, next to each service's OVH record)
 - OVH `klimczak.xyz` DNS zone records (managed in `ovh_domain.tf`)
 - NetBird routing peer (DaemonSet on `laptop`, advertises `192.168.1.0/24`)
 
@@ -59,7 +59,7 @@ Terraform-managed Kubernetes homelab. Everything that can be codified is codifie
 - PostgreSQL `netbird` database — created once via `./psql_create_db.sh netbird`. The generated DSN goes into Vault at `secret/netbird/datastore.postgresDSN`. The role's password must be URL-safe (hex chars only); the default script output contains `/` so re-roll with `openssl rand -hex 24` if needed.
 - Authentik service-account `netbird-idp` needs the built-in **`authentik Read-only`** role assigned via the UI (Directory → Users → netbird-idp → Roles tab). Plus membership in **`authentik Admins`** is set via Terraform — the role-only path didn't grant enough API permission scope.
 - NetBird routing-peer setup key is generated once in the NetBird dashboard and stored in Vault at `secret/netbird/router.setup_key`.
-- NetBird dashboard configuration (in the NetBird UI): one `Network Route` for `192.168.1.0/24` against the `homelab-router` peer, plus a `Nameserver Group` pushing `192.168.1.29` (pi-hole) for the `klimczak.xyz` match domain.
+- NetBird dashboard configuration (in the NetBird UI): one `Network Route` for `192.168.1.0/24` against the `homelab-router` peer, plus a `Nameserver Group` pushing `192.168.1.2` (AdGuard Home) for the `klimczak.xyz` match domain.
 
 **Day-to-day**
 

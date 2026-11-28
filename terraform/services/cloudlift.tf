@@ -155,31 +155,31 @@ resource "ovh_domain_zone_record" "cloudlift_run_dav" {
   target    = var.cloudlift_public_ip
 }
 
-# LAN DNS — Pi-hole overrides so home clients bypass the missing hairpin NAT.
+# LAN DNS — AdGuard Home overrides so home clients bypass the missing hairpin NAT.
 # autoconfig/autodiscover (HTTPS) -> ingress controller; mail (IMAP/SMTP) -> mail LB.
-resource "pihole_dns_record" "cloudlift_autoconfig" {
+resource "adguard_rewrite" "cloudlift_autoconfig" {
   domain = "autoconfig.cloudlift.run"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
-resource "pihole_dns_record" "cloudlift_autodiscover" {
+resource "adguard_rewrite" "cloudlift_autodiscover" {
   domain = "autodiscover.cloudlift.run"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
-resource "pihole_dns_record" "cloudlift_mail" {
+resource "adguard_rewrite" "cloudlift_mail" {
   domain = "mail.cloudlift.run"
-  ip     = "192.168.1.31"
+  answer = "192.168.1.31"
 }
 
 # LAN files record removed with the Samba service.
 
-resource "pihole_dns_record" "cloudlift_apex" {
+resource "adguard_rewrite" "cloudlift_apex" {
   domain = "cloudlift.run"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
-resource "pihole_dns_record" "cloudlift_dav" {
+resource "adguard_rewrite" "cloudlift_dav" {
   domain = "dav.cloudlift.run"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }

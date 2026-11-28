@@ -12,9 +12,9 @@ resource "ovh_domain_zone_record" "grafana" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "grafana" {
+resource "adguard_rewrite" "grafana" {
   domain = "grafana.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # Linkerd monitoring removed: control plane is currently broken on NixOS

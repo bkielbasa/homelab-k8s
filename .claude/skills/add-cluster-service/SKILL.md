@@ -1,6 +1,6 @@
 ---
 name: add-cluster-service
-description: Use when adding a new service or app to this homelab k8s cluster — covers the Terraform files for the Helm deploy, split-horizon DNS (OVH public + Pi-hole local), Authentik OIDC SSO, Vault + External Secrets, and the Argo CD Application.
+description: Use when adding a new service or app to this homelab k8s cluster — covers the Terraform files for the Helm deploy, split-horizon DNS (OVH public + AdGuard Home local), Authentik OIDC SSO, Vault + External Secrets, and the Argo CD Application.
 ---
 
 # Add a service to the homelab cluster
@@ -21,16 +21,16 @@ Use an existing service as a copy template: **mariadb** (upstream chart) or
 | `values/<svc>.yaml` | chart values: ingress, TLS, OIDC, app config |
 | `<svc>-oidc.tf` | Authentik group + provider + application (+ policy gate) |
 | `<svc>-vault.tf` | SA + Vault policy/role + External Secrets (only if it has secrets) |
-| edit `ovh_domain.tf` | **public** DNS A-record |
-| edit `pihole.tf` | **local** DNS record |
+| `ovh_domain_zone_record` (in `dns.tf` or `<svc>.tf`) | **public** DNS A-record |
+| `adguard_rewrite` (next to it) | **local** LAN DNS record (AdGuard Home, 192.168.1.2) |
 
 ## CRITICAL gotchas (these have bitten us)
 
-1. **DNS is split-horizon — add the host in BOTH files.** On the LAN, Pi-hole is
+1. **DNS is split-horizon — add BOTH records.** On the LAN, AdGuard Home is
    authoritative for klimczak.xyz and returns the internal LB `192.168.1.30`; the OVH
-   record (`var.public_ip`) only serves the public internet. Missing the Pi-hole record =
+   record (`var.public_ip`) only serves the public internet. Missing the AdGuard rewrite =
    "host doesn't resolve" on the LAN even when the cluster is perfectly healthy. Grep to
-   confirm parity: every `ovh_domain_zone_record` needs a matching `pihole_dns_record`.
+   confirm parity: every `ovh_domain_zone_record` needs a matching `adguard_rewrite`. Never declare the same domain+answer rewrite in two roots — AdGuard keys rewrites by domain+answer.
 2. **Never let a `helm_release` and an Argo Application manage the same
    workload** — they will fight (selfHeal vs helm upgrade). The only remaining
    `helm_release`s are the bootstrap infra in `terraform/infrastructure`,
@@ -53,14 +53,14 @@ Use an existing service as a copy template: **mariadb** (upstream chart) or
 ## 1. DNS (both records)
 
 ```hcl
-# ovh_domain.tf  — public
+# public (OVH)
 resource "ovh_domain_zone_record" "<svc>" {
   zone = "klimczak.xyz"; subdomain = "<host>"; fieldtype = "A"; ttl = 3600
   target = var.public_ip
 }
-# pihole.tf  — local LAN
-resource "pihole_dns_record" "<svc>" {
-  domain = "<host>.klimczak.xyz"; ip = "192.168.1.30"
+# local LAN (AdGuard Home)
+resource "adguard_rewrite" "<svc>" {
+  domain = "<host>.klimczak.xyz"; answer = "192.168.1.30"
 }
 ```
 

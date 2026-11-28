@@ -22,17 +22,15 @@ resource "ovh_domain_zone_record" "workspace_apex" {
   target    = var.public_ip
 }
 
-# LAN DNS — Pi-hole
-resource "pihole_dns_record" "workspace" {
+# LAN DNS — AdGuard Home
+resource "adguard_rewrite" "workspace" {
   domain = "mail.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
-# LAN DNS — Pi-hole apex
-resource "pihole_dns_record" "workspace_apex" {
-  domain = "klimczak.xyz"
-  ip     = "192.168.1.30"
-}
+# LAN DNS apex (klimczak.xyz -> 192.168.1.30) lives in the repo root main.tf
+# (adguard_rewrite.klimczak). AdGuard identifies a rewrite by domain+answer, so
+# declaring it here too would make two roots manage the same rule.
 
 # Database credentials stored in Vault and synced into a k8s Secret
 # that the workspace Helm chart reads via databaseUrlSecret.

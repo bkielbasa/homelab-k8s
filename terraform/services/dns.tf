@@ -1,4 +1,4 @@
-# DNS records for all services (both OVH public and Pi-hole LAN).
+# DNS records for all services (both OVH public and AdGuard Home LAN).
 # The domain is klimczak.xyz; LAN IP is 192.168.1.30 (MetalLB LB).
 
 # ---------------------------------------------------------------------------
@@ -12,9 +12,9 @@ resource "ovh_domain_zone_record" "jellyfin" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "jellyfin" {
+resource "adguard_rewrite" "jellyfin" {
   domain = "media.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # ---------------------------------------------------------------------------
@@ -28,9 +28,9 @@ resource "ovh_domain_zone_record" "vaultwarden" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "pass" {
+resource "adguard_rewrite" "pass" {
   domain = "pass.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # ---------------------------------------------------------------------------
@@ -44,9 +44,9 @@ resource "ovh_domain_zone_record" "headlamp" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "headlamp" {
+resource "adguard_rewrite" "headlamp" {
   domain = "headlamp.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # ---------------------------------------------------------------------------
@@ -60,9 +60,9 @@ resource "ovh_domain_zone_record" "darek" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "darek" {
+resource "adguard_rewrite" "darek" {
   domain = "darek.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # ---------------------------------------------------------------------------
@@ -76,9 +76,9 @@ resource "ovh_domain_zone_record" "freshrss" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "freshrss" {
+resource "adguard_rewrite" "freshrss" {
   domain = "rss.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # ---------------------------------------------------------------------------
@@ -92,9 +92,9 @@ resource "ovh_domain_zone_record" "ecommerce" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "ecommerce" {
+resource "adguard_rewrite" "ecommerce" {
   domain = "demo.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # ---------------------------------------------------------------------------
@@ -108,9 +108,9 @@ resource "ovh_domain_zone_record" "navidrome" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "navidrome" {
+resource "adguard_rewrite" "navidrome" {
   domain = "audio.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # ---------------------------------------------------------------------------
@@ -124,9 +124,9 @@ resource "ovh_domain_zone_record" "infra_guy" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "infra_guy" {
+resource "adguard_rewrite" "infra_guy" {
   domain = "infra.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }
 
 # ---------------------------------------------------------------------------
@@ -140,7 +140,7 @@ resource "ovh_domain_zone_record" "qbittorrent" {
   target    = var.public_ip
 }
 
-resource "pihole_dns_record" "qbittorrent" {
+resource "adguard_rewrite" "qbittorrent" {
   domain = "tor.klimczak.xyz"
-  ip     = "192.168.1.30"
+  answer = "192.168.1.30"
 }

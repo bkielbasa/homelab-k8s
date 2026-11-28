@@ -27,7 +27,9 @@ provider "ovh" {
   consumer_key       = var.ovh_consumer_key
 }
 
-provider "pihole" {
-  url      = "http://192.168.1.29:8081"
-  password = var.pihole_password
+provider "adguard" {
+  host     = "192.168.1.2"
+  scheme   = "http"
+  username = var.adguard_username
+  password = var.adguard_password
 }

@@ -8,7 +8,11 @@ variable "vault_addr" {
   default = "https://vault.klimczak.xyz"
 }
 
-variable "pihole_password" {
+variable "adguard_username" {
+  type = string
+}
+
+variable "adguard_password" {
   type      = string
   sensitive = true
 }

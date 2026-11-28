@@ -16,7 +16,7 @@ provider "vault" {
 
 # infra-guy should inject these via project variables / secrets:
 #   TF_VAR_vault_token, TF_VAR_ovh_app_key, TF_VAR_ovh_app_secret,
-#   TF_VAR_ovh_consumer_key, TF_VAR_pihole_password
+#   TF_VAR_ovh_consumer_key, TF_VAR_adguard_username, TF_VAR_adguard_password
 
 provider "ovh" {
   endpoint           = "ovh-eu"
@@ -25,9 +25,11 @@ provider "ovh" {
   consumer_key       = var.ovh_consumer_key
 }
 
-provider "pihole" {
-  url      = "http://192.168.1.29:8081"
-  password = var.pihole_password
+provider "adguard" {
+  host     = "192.168.1.2"
+  scheme   = "http"
+  username = var.adguard_username
+  password = var.adguard_password
 }
 
 provider "tls" {}
