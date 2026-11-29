@@ -54,11 +54,16 @@ spec:
               command: ["pg_isready", "-U", {{ .Values.postgres.user | quote }}]
             initialDelaySeconds: 5
             periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 3
           livenessProbe:
             exec:
               command: ["pg_isready", "-U", {{ .Values.postgres.user | quote }}]
             initialDelaySeconds: 20
-            periodSeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            # Tolerate short LAN link flaps (~90s) before restarting Postgres.
+            failureThreshold: 6
           resources:
             {{- toYaml .Values.postgresResources | nindent 12 }}
       volumes:
