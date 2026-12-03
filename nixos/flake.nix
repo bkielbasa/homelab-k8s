@@ -36,13 +36,13 @@
 
         laptop = {
           imports = [ ./machines/laptop.nix ];
-          deployment.targetHost = "192.168.1.160"; # static IP on the LAN
+          deployment.targetHost = "192.168.1.4"; # static IP on the LAN
           deployment.targetUser = "root";
         };
 
         mini2 = {
           imports = [ ./machines/mini2.nix ];
-          deployment.targetHost = "192.168.1.226";
+          deployment.targetHost = "192.168.1.5"; # static IP on the LAN
           deployment.targetUser = "root";
         };
       };
@@ -51,7 +51,7 @@
       # nixosConfigurations: `nixos-anywhere` bootstrap of fresh machines.
       #
       #   nix run nixpkgs#nixos-anywhere -- \
-      #     --flake .#laptop root@192.168.1.160
+      #     --flake .#laptop root@192.168.1.4
       # ------------------------------------------------------------------
       nixosConfigurations = {
         laptop = nixpkgs.lib.nixosSystem {

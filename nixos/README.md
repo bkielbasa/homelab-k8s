@@ -21,7 +21,7 @@ disko/laptop.nix               disk layout for fresh installs
   NixOS). Mini-pc works too if you install nix there.
 - SSH key that can log into each node **as root** (`deployment.targetUser`).
   Drop the key into `modules/common.nix` / the machine files.
-- The nodes reachable on the LAN (mini2: 192.168.1.226, laptop: 192.168.1.160).
+- The nodes reachable on the LAN (laptop: 192.168.1.4, mini2: 192.168.1.5; static, set in machines/*.nix).
 
 ## Day-to-day
 
@@ -56,7 +56,7 @@ For machines with a defined `disko` layout (currently `laptop`):
 ```sh
 # WIPES the target disk. Only run when you intend to reinstall.
 nix run nixpkgs#nixos-anywhere -- \
-  --flake .#laptop root@192.168.1.160
+  --flake .#laptop root@192.168.1.4
 ```
 
 This partitions the disk (see `disko/laptop.nix`), installs NixOS, sets

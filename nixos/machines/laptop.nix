@@ -30,6 +30,30 @@ in
   # iwlwifi) is intentionally disabled — it had to be blacklisted on the
   # previous Ubuntu install, keep it that way here.
   networking.networkmanager.enable = true;
+
+  # Static LAN address. DHCP kept handing out new leases (a second DHCP
+  # server at 192.168.1.74 is on the LAN), and every IP change left Flannel
+  # pointing at the old address, cutting this node's pods off the cluster.
+  # Declared as a NetworkManager profile (NM owns networking on this box; the
+  # scripted networking.interfaces/defaultGateway options are not applied
+  # while NM is enabled). Priority 100 beats NM's auto "Wired connection".
+  networking.networkmanager.ensureProfiles.profiles.lan-static = {
+    connection = {
+      id = "lan-static";
+      type = "ethernet";
+      interface-name = "enp57s0f1";
+      autoconnect = true;
+      autoconnect-priority = 100;
+    };
+    ipv4 = {
+      method = "manual";
+      address1 = "192.168.1.4/24,192.168.1.1";
+      dns = "192.168.1.2;1.1.1.1;";
+      ignore-auto-dns = true;
+    };
+    ipv6.method = "ignore";
+  };
+
   # mini2 runs with the firewall off. Flannel (UDP 8472) and kubelet
   # need that; the NixOS firewall would drop forwarded pod traffic.
   networking.firewall.enable = false;
