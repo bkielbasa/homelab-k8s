@@ -216,6 +216,53 @@ grafana:
 prometheus-node-exporter:
   kind: DaemonSet
 
+# KubeJobFailed fires for every failed Job object and stays firing until the
+# Job is deleted (darek keeps finished jobs 7 days), even when the next
+# CronJob run succeeds. Replace it with alerts that clear themselves.
+defaultRules:
+  disabled:
+    KubeJobFailed: true
+
+additionalPrometheusRulesMap:
+  homelab-jobs:
+    groups:
+      - name: homelab.jobs
+        rules:
+          # Fires while the most recent run of a CronJob has failed; resolves
+          # as soon as a later run succeeds.
+          - alert: CronJobLastRunFailed
+            expr: |
+              (
+                kube_cronjob_status_last_schedule_time
+                  > on (namespace, cronjob) kube_cronjob_status_last_successful_time
+                or
+                kube_cronjob_status_last_schedule_time
+                  unless on (namespace, cronjob) kube_cronjob_status_last_successful_time
+              )
+              and on (namespace, cronjob) (kube_cronjob_status_active == 0)
+            for: 30m
+            labels:
+              severity: warning
+            annotations:
+              summary: Last run of a CronJob failed.
+              description: >-
+                The latest scheduled run of CronJob {{ $labels.namespace }}/{{ $labels.cronjob }}
+                did not succeed. Clears automatically when a later run succeeds.
+          # Same as upstream KubeJobFailed, but only for Jobs not owned by a
+          # CronJob (those are covered above).
+          - alert: KubeJobFailed
+            expr: |
+              kube_job_failed{job="kube-state-metrics", condition="true"} > 0
+              unless on (namespace, job_name) kube_job_owner{owner_kind="CronJob"}
+            for: 15m
+            labels:
+              severity: warning
+            annotations:
+              summary: Job failed to complete.
+              description: >-
+                Job {{ $labels.namespace }}/{{ $labels.job_name }} failed to complete.
+                Removing the failed job after investigation clears the alert.
+
 prometheus:
   prometheusSpec:
     enableRemoteWriteReceiver: true
