@@ -81,8 +81,10 @@ lokiCanary:
     requests:
       cpu: 10m
       memory: 16Mi
+    # 50m starved the canary during its post-reboot catch-up: it was throttled
+    # ~100%, failed its own readiness probe and never recovered.
     limits:
-      cpu: 50m
+      cpu: 200m
       memory: 32Mi
 
 gateway:
