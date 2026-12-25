@@ -291,7 +291,9 @@ alertmanager:
       group_wait: 30s
       group_interval: 5m
       repeat_interval: 4h
-      receiver: 'pagerduty'
+      # PagerDuty unplugged 2026-12-25: everything goes to 'null'. Set this
+      # back to 'pagerduty' to resume paging; the receiver below is intact.
+      receiver: 'null'
       routes:
         - matchers:
             - alertname = "Watchdog"
